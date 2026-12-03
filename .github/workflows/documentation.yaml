@@ -1,9 +1,16 @@
 name: Deploy documentation to GitHub Pages
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
 permissions:
-    contents: write
-    pages: write
-    id-token: write
+  contents: write
+  pages: write
+  id-token: write
+
 jobs:
   build:
     name: python
@@ -25,15 +32,20 @@ jobs:
         run: uv sync --all-extras --dev
         env:
           PYO3_USE_ABI3_FORWARD_COMPATIBILITY: 1
+
       - name: Sphinx build
         env:
           PYTHONPATH: ${{ github.workspace }}
         run: uv run sphinx-build source _build
+
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _build
+
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
