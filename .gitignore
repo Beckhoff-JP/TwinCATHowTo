@@ -3,3 +3,4 @@ build/
 .venv/
 venv/
 source/__pycache__/
+source/version_control/assets/.$separate_files.png.bkp
