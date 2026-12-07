@@ -1,4 +1,4 @@
-# PLCプログラム例
+# PLCデザインパターン
 
 IEC61131-3を用いたPLCのさまざまなプログラムデザインパターンをご紹介します。
 
@@ -7,5 +7,6 @@ IEC61131-3を用いたPLCのさまざまなプログラムデザインパター�
 
 abstruct_array
 pointer
+interface_and_queue
 ../job_management/index.md
 ```
