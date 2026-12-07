@@ -4,7 +4,7 @@ TwinCAT HMI上には、ホストしているTwinCATランタイムのEtherCATネ
 
 ![](https://infosys.beckhoff.com/content/1033/te2000_tc3_hmi_engineering/Images/png/17843059851__Web.png){align=center}
 
-EtherCATの診断に関する情報は、{ref}`chapter_ethercat_diagnostics`も併せてご覧ください。
+EtherCATの診断に関する情報は、{ref}`section_ethercat_diagnostics`も併せてご覧ください。
 
 ## インストール
 

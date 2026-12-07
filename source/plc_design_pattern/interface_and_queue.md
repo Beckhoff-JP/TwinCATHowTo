@@ -13,7 +13,9 @@ PLC処理の中核はシーケンス処理です。さまざまな制御対象�
 
 そのためのプログラム機能と技法を3つご紹介します。
 
-## インターフェース
+## データの流れを制御する3つの技法
+
+### インターフェース
 
 {ref}`section_object_interface` を用いると、 **様々な異なる機能を提供するファンクションブロック** を一様に扱うことができます。たとえば {numref}`figure_various_queues` の図の左側のブロックに示す例のように、シリンダ動作、モータ動作、カメラ撮像動作、個々の種類の違うオブジェクトが一つの配列に格納されています。これらはすべて `I_Executable` という共通インターフェースを実装して作成されたファンクションブロックで成り立っています。このインターフェースには、すべていまどのような状態なのかを教えてくれる **プロパティ** や、実行を指示する **メソッド**　を持つことを指示されていて、これをシリンダ動作、モータ動作、カメラ撮像動作それぞれのファンクションブロックに全て実装します。
     
@@ -29,7 +31,7 @@ PLC処理の中核はシーケンス処理です。さまざまな制御対象�
 
 残る問題は、これらの異種モジュール間でデータを受け渡す方法です。これが次の「キュー」という仕組みが多いに役立ちます。
 
-## キュー
+### キュー
 
 複数の共通インターフェースで実装した多種のオブジェクトをどのように追加したり取り出したり削除したりするのか、その方法にはいくつかの種類があります。一般的には次のようなものがあります。
 
@@ -43,3 +45,29 @@ Random キュー
     : 順番とは関係なくオブジェクトを入れ、必要なときに取り出し、必要なくなったら削除する、といった単なるバケツのような存在です。
 
 言い換えれば、キューとは仮置きの棚ような存在です。Aという生産ラインとBという生産ラインではそれぞれ非同期に稼働しています。AからBへ連続する加工工程が組まれているとすると、AからBへ受け渡す途中に、ワークを仮置きする棚が必要となるでしょう。前述の物理モジュールと機能モジュールの関係においても、その間をつなぐ棚を「キュー」で繋いで物理モジュールに。
+
+### ダウンキャスト・クロスキャスト
+
+キューに格納されたインターフェース型に対して、アプリケーション固有の機能へアクセスするためには、その型へのキャストが必要となります。{ref}`section_plc_programming_solid` をご確認いただき、キューから取り出したインターフェースを適切な型へ変換してください。
+
+## コード例
+
+このデザインパターンを活用した事例をご紹介します。
+
+### 通信プロトコル実装
+
+[https://github.com/Beckhoff-JP/tf6310_client_sample](https://github.com/Beckhoff-JP/tf6310_client_sample)
+
+この技法が生きてくるのは、通信プロトコル実装です。相手側の機器がさまざまなコマンドと応答フレームのフォーマットを持っている場合、アクションとしては、1: コマンド発行、2: 応答 の繰り返しです。このシーケンス実行は 1, 2 それぞれITF_Sender, ITF_Receiverとする共通インターフェースで処理します。
+
+
+
+### ジョブフレームワーク
+
+[https://github.com/Beckhoff-JP/PLC_JobManagementFramework](https://github.com/Beckhoff-JP/PLC_JobManagementFramework)
+
+FIFOキュー
+    : [FB_QueueJobContainer](https://github.com/Beckhoff-JP/PLC_JobManagementFramework/blob/main/JobManagementFramework/JobManagement/POUs/model/library/FB_QueueJobContainer.TcPOU) に使用しています。
+
+ランダムキュー
+    : [FB_ParallelQueueJobContainer](https://github.com/Beckhoff-JP/PLC_JobManagementFramework/blob/main/JobManagementFramework/JobManagement/POUs/model/library/FB_ParallelQueueJobContainer.TcPOU) が

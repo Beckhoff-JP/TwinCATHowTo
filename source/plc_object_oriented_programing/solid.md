@@ -1,4 +1,5 @@
-# 単一責務の法則
+(section_plc_programming_solid)=
+# 責務を分けたモジュール設計
 
 オブジェクト指向プログラムにおいて、高い保守性、生産性を維持するための原則を述べたものとして、頭文字をとった[SOLID原則](https://ja.wikipedia.org/wiki/SOLID)という考え方があります。
 
