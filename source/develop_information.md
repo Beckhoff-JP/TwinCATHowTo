@@ -6,6 +6,7 @@
 ```{toctree}
 :caption: 目次
 
+vision/index.md
 iot/index.md
 ads/index.md
 opcua/index.md
