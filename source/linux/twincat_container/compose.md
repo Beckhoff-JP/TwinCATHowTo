@@ -121,6 +121,10 @@ services:
     volumes:
       - /dev/hugepages:/dev/hugepages:rw
       - xar1data:/etc/TwinCAT                # 追加
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
     networks:
       container-network:
         ipv4_address: 192.168.20.3
@@ -159,6 +163,10 @@ services:
     volumes:
       - /dev/hugepages:/dev/hugepages:rw
       - xar2data:/etc/TwinCAT                 # 追加
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
     networks:
       container-network:
         ipv4_address: 192.168.20.4
@@ -232,6 +240,51 @@ volumes:         # このブロック追加
     ```{danger}
     XAEや通常のEthernetに用いるネットワークカードを指定しないでください。Linux OSのネットワークスタックにおける通信が一切できなくなります。
     ```
+
+### メモリロック制限の解除（ulimits設定）
+
+TwinCATコンテナがリアルタイム用の物理メモリを確保・固定できるよう、各インスタンス定義に `ulimits` の設定を追加します（ {numref}`リスト %s <list-ulimits>` ）。
+
+```{code-block} yaml
+:caption: メモリロック制限を無制限にする設定
+:name: list-ulimits
+
+services:
+  :
+  tc31-xar-1:
+    :
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+  tc31-xar-2:
+    :
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+```
+
+## ホスト側のHugePages設定
+
+ホスト側の `TcSystemServiceUm` を無効化すると、OS起動時にリアルタイム用の固定メモリ領域（HugePages）が自動確保されなくなります。コンテナ単体で TwinCAT を起動する際は、あらかじめホストOS側で HugePages を永続的に確保してください。
+
+```{code-block} console
+\$ echo "vm.nr_hugepages=256" | sudo tee /etc/sysctl.d/99-twincat-hugepages.conf
+\$ sudo sysctl --system
+```
+
+設定後、確保されたページ総数を確認します。
+
+```{code-block} console
+\$ grep -i huge /proc/meminfo
+HugePages_Total:     256
+HugePages_Free:      256
+```
+
+```{note}
+1ページあたり 2MB となるため、`256` を指定すると 512MB の領域が確保されます。`TcRegistry.xml` の `HeapMemSizeMB`（16進数表記）を上回る容量を割り当ててください。
+```
 
 
 ## TwinCAT Container の起動とデーモン化
