@@ -233,12 +233,29 @@ PS > ssh Administrator@192.168.3.45
 
 IPC側にコンソール（ディスプレー）が無い場合、外部に接続したWindows PCから接続したEthernetポートのIPアドレスを検索します。WindowsのPower shellからコマンドを入力して調べます。
 
-```{code} powershell
-PS > Get-NetNeighbor -LinkLayerAddress 00-01-05* -AddressFamily IPv6
-ifIndex IPAddress                                          LinkLayerAddress      State       PolicyStore
-------- ---------                                          ----------------      -----       -----------
-23      fe80::201:5ff:fea3:e942                            00-01-05-**-**-**     Stale       ActiveStore
-```
+1. IPv6のマルチキャストPingでキャッシュを更新する
+
+    Windowsが対象機器とまだIPv6通信を行っていない場合、キャッシュにエントリが存在しません。リンクローカルの全ノード宛マルチキャストアドレス（ff02::1）にPingを送信して応答を促します。
+    ```{code} powershell
+    ping -6 ff02::1
+    ff02::1 に ping を送信しています 32 バイトのデータ:
+    要求がタイムアウトしました。
+    要求がタイムアウトしました。
+
+    ff02::1 の ping 統計:
+        パケット数: 送信 = 2、受信 = 0、損失 = 2 (100% の損失)、
+    Ctrl+C
+    ```
+   数回の「要求がタイムアウトしました。」を確認してから CTRL + C で中断させてください。
+
+2. Get-NetNeighborを実行してBeckhoff製のIPCのMACアドレスを持つホストを検索します。
+
+    ```{code} powershell
+    PS> Get-NetNeighbor -LinkLayerAddress 00-01-05* -AddressFamily IPv6
+    ifIndex IPAddress                                          LinkLayerAddress      State       PolicyStore
+    ------- ---------                                          ----------------      -----       -----------
+    23      ****::***:***:***:***                              00-01-05-**-**-**     Stale       ActiveStore
+    ```
 
 ## SSHを使った外部からのリモート接続
 
