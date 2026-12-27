@@ -9,6 +9,7 @@
 vision/index.md
 iot/index.md
 ads/index.md
+analytics/index.md
 opcua/index.md
 can/index.md
 modbus/index.md
