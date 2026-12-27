@@ -1,3 +1,4 @@
+(section_oversampling_scope)=
 # オーバーサンプリング入出力ターミナル同士でDC同期させてYT Scopeへプロットする
 
 Beckhoffのアナログ出力ターミナル **EL4732** と、高精度アナログ入力モジュール **ELM3004** を例に相互接続し、**DC（Distributed Clocks）タイムスタンプを用いて完全同期** させたデータを TwinCAT 3 Scope View にオーバーサンプリング表示させるための設定手順です。
