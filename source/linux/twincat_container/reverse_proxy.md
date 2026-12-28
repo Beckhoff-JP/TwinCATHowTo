@@ -1,6 +1,6 @@
 # リバースプロキシの設定
 
-{ref}`section_docker_compose_twincat` で実施した手順では、次の通りTF1800 PLC HMI Webを含めたコンテナが稼働しています。このWEBサーバは以下の仕様で動作しています。
+{ref}`section_docker_tuning` で実施した手順では、次の通りTF1800 PLC HMI Webを含めたコンテナが稼働しています。このWEBサーバは以下の仕様で動作しています。
 
 ```{csv-table}
 :header: コンテナ名, IPアドレス, PLC HMI Web URL
