@@ -79,6 +79,94 @@ services:
         - AMS_NET_ID=15.15.15.16.1.1 
 ```
 
+(section_container_logging_relate_with_journal)=
+## コンテナのLoggingをホストのjournalにリンクする
+
+コンテナ内のログを、ホスト（物理マシン）側のシステムログ（`journald`）へ直接流し込み、他のシステムログと統合して管理したい場合は、**Docker のロギングドライバー（Logging Driver）を `journald` に変更**します。
+
+### TwinCAT XAR -> Docker container
+
+まずはTwinCATの[Event logger機能](https://infosys.beckhoff.com/content/1033/tc3_eventlogger/4278578443.html?id=2759979561564329345)をDockerコンテナのログとして出力する設定を行います。
+
+コンテナ内の `/etc/TwinCAT/3.1/TcRegistry.xml` の設定で、TwinCATのEvent LoggerのメッセージやエラーをOsEventLogに出力設定ができます。（{numref}`code_map_event_logger_with_journals`）
+
+コンテナ内にこのレジストリ定義のエントリーを追加するには、 `TC_XAR_HMI_Container_Sample/config/tc31-xar` 以下の `SysStartupState.reg` に追加したいエントリーを定義します。
+
+{numref}`code_sysstartupstate_reg` の最終2行のハイライト箇所の追加した `SysStartupState.reg` を編集し、コンテナビルドを行って反映してください。
+
+```{code-block} ini
+:caption: config/tc31-xar/SysStartupState.reg
+:name: code_sysstartupstate_reg
+:emphasize-lines: 9,10
+Windows Registry Editor Version 5.00
+
+; SysStartupState defines the TwinCAT System Service Startup State
+; RUN = "SysStartupState"=dword:00000005
+; CONFIG = "SysStartupState"=dword:0000000f
+[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Beckhoff\TwinCAT3\System]
+"SysStartupState"=dword:00000005
+"HeapMemSizeMB"=dword:00000200
+[HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Beckhoff\TwinCAT3\EventLogger\OsEventLog]
+"TypesSupported"=dword:00000003
+```
+
+```{code-block} bash
+cd /opt/TC_XAR_HMI_Container_Sample
+# 編集
+nano config/tc31-xar/SysStartupState.reg
+# ビルドしてコンテナ起動
+sudo docker compose up -d --build
+```
+
+### Docker container -> journal
+
+DockerコンテナをホストLinuxのjournaldとの連携する設定は `docker-compose.yaml` にて行います。`logging:` 以下を追加します。
+
+```{code-block} yaml
+:emphasize-lines: 7-10, 16-19
+services:
+  tc31-xar-1:
+    image: tc31-xar-motion:latest
+    container_name: tc31-xar-1
+    
+       :
+    logging:
+      driver: "journald"
+      options:
+        tag: "twincat-container1"
+
+tc31-xar-2: # 複数TwinCATコンテナを起動する場合
+    image: tc31-xar-motion:latest
+    container_name: tc31-xar-2
+       :
+    logging:
+      driver: "journald"
+      options:
+        tag: "twincat-container2"
+```
+
+### ログ確認方法
+
+コンテナを起動すると、ホスト側の `journalctl` でコンテナのログを直接検索できるようになります。
+
+```bash
+# タグ名で絞り込んで確認
+sudo journalctl CONTAINER_TAG=twincat-container1
+
+# またはコンテナ名で絞り込んで確認
+sudo journalctl CONTAINER_NAME=tc31-xar-1
+```
+
+また、ログをリアルタイムに表示(`-f`)しつつ、ファイルへ保存するには次のコマンドを発行します。
+
+```bash
+journalctl -f --no-pager CONTAINER_NAME=tc31-xar-1 | tee /tmp/journal.log
+```
+
+TwinCAT {ref}`chapter_event_logger` をお使いいただくことで、PLC等のアプリケーション上で発生させるアラームやメッセージについてもjournaldと連携することができます。
+
+大規模なシステムにおいては、PrometheusやXabbixなどの統合監視システムなどと組み合わせることで、装置全体の異常検出をより迅速に行うことができます。
+
 ## リアルタイムネットワークドライバのコンテナへの割当
 
 1. ホスト側のTwinCATサービスを停止し、イーサネットカードを開放します。

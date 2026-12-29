@@ -30,5 +30,4 @@ build_image
 upgrade
 tuning
 reverse_proxy
-rebuild
 ```
