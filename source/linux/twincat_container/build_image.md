@@ -150,14 +150,16 @@ services::tc31-xar::environment
 
 TwinCATの環境パラメータは、`/etc/TwinCAT/3.1/TcRegistry.xml` に配置されています。このファイルへのエントリを登録する内容は`config/tc31-xar/SysStartupState.reg` で定義することでイメージ生成時に定義が反映されます。ここでは次の内容を定義しています。
 
+System.StartupState
+  : 起動時にどのモードで立ち上がるかを設定します。RUNモードの場合は`dword:00000005`、CONFIGモードの場合は`dword:0000000F`を設定します。
+
 System.HeapMemSizeMB
   : ADSルータメモリとして確保可能な上限のメモリを設定です。`"HeapMemSizeMB"=dword:<heapメモリサイズ MByte>` の書式で定義してください。たとえば、512MByteのヒープメモリ領域を確保しておく場合は、`dword:00000200`と記述します。
 
 EventLogger.OsEventLog.TypeSupported
-  : TwinCATイベントエラーやメッセージをLinuxのログシステムと連携する設定です。全て連携する場合は`"TypesSupported"=dword:00000003` を定義します。詳細は、 {ref}`code_map_event_logger_with_journals` をご覧ください。
+  : TwinCATイベントエラーやメッセージをLinuxのログシステムと連携する設定です。全て連携する場合は`"TypesSupported"=dword:00000003` を定義します。詳細は、 {ref}`section_container_logging_relate_with_journal` をご覧ください。
 
     ```{code-block} ini
-    :emphasize-lines: 8,9,10
     :caption: config/tc31-xar/SysStartupState.reg
     :name: code_sys_startup_state_reg
     Windows Registry Editor Version 5.00
