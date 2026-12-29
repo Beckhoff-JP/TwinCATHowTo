@@ -148,7 +148,7 @@ services::tc31-xar::environment
 
 ### SysStartupState.reg
 
-TwinCATの環境パラメータは、`/etc/TwinCAT/3.1/TcRegistry.xml` に配置されています。このファイルへのエントリを登録する内容は`tc31-xar-base/TwinCAT/SysStartupState.reg` で定義することでイメージ生成時に定義が反映されます。ここでは次の内容を定義しています。
+TwinCATの環境パラメータは、`/etc/TwinCAT/3.1/TcRegistry.xml` に配置されています。このファイルへのエントリを登録する内容は`config/tc31-xar/SysStartupState.reg` で定義することでイメージ生成時に定義が反映されます。ここでは次の内容を定義しています。
 
 System.HeapMemSizeMB
   : ADSルータメモリとして確保可能な上限のメモリを設定です。`"HeapMemSizeMB"=dword:<heapメモリサイズ MByte>` の書式で定義してください。たとえば、512MByteのヒープメモリ領域を確保しておく場合は、`dword:00000200`と記述します。
@@ -158,7 +158,7 @@ EventLogger.OsEventLog.TypeSupported
 
     ```{code-block} ini
     :emphasize-lines: 8,9,10
-    :caption: tc31-xar-base/TwinCAT/SysStartupState.reg
+    :caption: config/tc31-xar/SysStartupState.reg
     :name: code_sys_startup_state_reg
     Windows Registry Editor Version 5.00
 
